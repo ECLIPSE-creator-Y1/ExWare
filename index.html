@@ -6,7 +6,7 @@
   <title>ExWare</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Verdana&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-dark: #111111;
@@ -34,7 +34,6 @@
       overflow: hidden;
     }
 
-    /* Тёмный карбоновый паттерн фона */
     body {
       background-image:
         radial-gradient(#171717 1px, transparent 1px),
@@ -48,7 +47,6 @@
       position: relative;
     }
 
-    /* Фирменная градиентная полоса во всю ширину в самом верху */
     .top-rainbow {
       position: fixed;
       top: 0;
@@ -65,7 +63,6 @@
       z-index: 50;
     }
 
-    /* Центральный блок как на втором фото */
     .center-stage {
       display: flex;
       flex-direction: column;
@@ -93,7 +90,6 @@
       font-weight: 400;
     }
 
-    /* Ряд минималистичных иконок под логотипом (без Telegram) */
     .action-icons {
       display: flex;
       align-items: center;
@@ -126,7 +122,7 @@
       transform: translateY(-1px);
     }
 
-    /* Строгая форма входа в стиле GameSense (открывается по клику на иконку входа) */
+    /* Модальное окно входа и кабинета */
     .login-backdrop {
       position: fixed;
       inset: 0;
@@ -144,7 +140,7 @@
 
     .gs-window {
       width: 100%;
-      max-width: 360px;
+      max-width: 370px;
       background: var(--panel-bg);
       border: 1px solid var(--border-outer);
       outline: 1px solid var(--border-inner);
@@ -272,6 +268,50 @@
     .gs-msg.visible {
       display: block;
     }
+
+    /* Профиль после успешного входа */
+    .profile-box {
+      display: none;
+    }
+
+    .profile-box.visible {
+      display: block;
+    }
+
+    .profile-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid #222222;
+      font-size: 11px;
+    }
+
+    .profile-row:last-of-type {
+      border-bottom: none;
+      margin-bottom: 14px;
+    }
+
+    .profile-label {
+      color: var(--text-dim);
+    }
+
+    .profile-val {
+      color: #e6e6e6;
+      font-weight: 700;
+    }
+
+    .profile-val.accent {
+      color: var(--accent);
+    }
+
+    .invite-code {
+      font-family: Consolas, monospace;
+      background: #0d0d0d;
+      border: 1px solid #2b2b2b;
+      padding: 2px 6px;
+      color: var(--accent);
+      user-select: all;
+    }
   </style>
 </head>
 <body>
@@ -283,7 +323,6 @@
     </h1>
 
     <div class="action-icons">
-      <!-- Вход в кабинет (иконка пользователя / ключа) -->
       <button type="button" class="icon-btn" id="openLoginBtn" title="Log in" aria-label="Log in">
         <svg viewBox="0 0 24 24">
           <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
@@ -292,7 +331,6 @@
     </div>
   </main>
 
-  <!-- Модальное окно входа -->
   <div class="login-backdrop" id="loginModal" aria-hidden="true">
     <div class="gs-window" role="dialog" aria-modal="true" aria-labelledby="gsTitle">
       <div class="gs-window-bar"></div>
@@ -301,6 +339,7 @@
         <button type="button" class="gs-close" id="closeLoginBtn" aria-label="Close">×</button>
       </div>
       <div class="gs-window-body">
+        <!-- Форма авторизации -->
         <form id="loginForm" autocomplete="off">
           <div class="gs-field">
             <label for="username">Username</label>
@@ -310,30 +349,94 @@
             <label for="password">Password</label>
             <input id="password" type="password" class="gs-input" required />
           </div>
+          <div class="gs-field">
+            <label for="inviteKey">Invite key</label>
+            <input id="inviteKey" type="text" class="gs-input" required spellcheck="false" />
+          </div>
           <div class="gs-actions">
             <label class="gs-remember">
-              <input type="checkbox" />
+              <input type="checkbox" id="rememberMe" />
               <span>Remember me</span>
             </label>
             <button type="submit" class="gs-submit">Log in</button>
           </div>
-          <div class="gs-msg" id="loginMsg">Invalid username or password.</div>
+          <div class="gs-msg" id="loginMsg">Invalid username, password, or invite key.</div>
         </form>
+
+        <!-- Кабинет после входа -->
+        <div class="profile-box" id="profileBox">
+          <div class="profile-row">
+            <span class="profile-label">User</span>
+            <span class="profile-val" id="profUser">—</span>
+          </div>
+          <div class="profile-row">
+            <span class="profile-label">UID</span>
+            <span class="profile-val" id="profUid">—</span>
+          </div>
+          <div class="profile-row">
+            <span class="profile-label">Role</span>
+            <span class="profile-val accent" id="profRole">—</span>
+          </div>
+          <div class="profile-row">
+            <span class="profile-label">Invite key</span>
+            <span class="invite-code" id="profInvite">—</span>
+          </div>
+          <div class="gs-actions">
+            <span class="profile-label">Status: <strong style="color:#95b806">Active</strong></span>
+            <button type="button" class="gs-submit" id="logoutBtn">Log out</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
+    const USERS = [
+      { username: 'admin',    password: '123123', invite: 'EXW-ADMIN-9001', uid: '1', role: 'Admin' },
+      { username: 'Kama223',  password: 'DEROL',  invite: 'EXW-KAMA-4412',  uid: '2', role: 'User' },
+      { username: 'IvanZolo', password: '2004',   invite: 'EXW-IVAN-7789',  uid: '3', role: 'User' },
+      { username: 'Anton',    password: 'SabbW',  invite: 'EXW-ANTO-3350',  uid: '4', role: 'User' }
+    ];
+
     const modal = document.getElementById('loginModal');
     const openBtn = document.getElementById('openLoginBtn');
     const closeBtn = document.getElementById('closeLoginBtn');
     const form = document.getElementById('loginForm');
     const msg = document.getElementById('loginMsg');
+    const profileBox = document.getElementById('profileBox');
+    const gsTitle = document.getElementById('gsTitle');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    function showProfile(account) {
+      form.style.display = 'none';
+      profileBox.classList.add('visible');
+      gsTitle.innerHTML = 'ex<span>ware</span> — Panel';
+      document.getElementById('profUser').textContent = account.username;
+      document.getElementById('profUid').textContent = '#' + account.uid;
+      document.getElementById('profRole').textContent = account.role;
+      document.getElementById('profInvite').textContent = account.invite;
+    }
+
+    function showLogin() {
+      profileBox.classList.remove('visible');
+      form.style.display = 'block';
+      gsTitle.innerHTML = 'ex<span>ware</span> — Log in';
+      msg.classList.remove('visible');
+    }
+
+    // Проверка сохранённой сессии
+    const savedUser = localStorage.getItem('exware_user');
+    if (savedUser) {
+      const found = USERS.find((u) => u.username === savedUser);
+      if (found) showProfile(found);
+    }
 
     openBtn.addEventListener('click', () => {
       modal.classList.add('open');
       modal.setAttribute('aria-hidden', 'false');
-      document.getElementById('username').focus();
+      if (form.style.display !== 'none') {
+        document.getElementById('username').focus();
+      }
     });
 
     function closeModal() {
@@ -353,7 +456,31 @@
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      msg.classList.add('visible');
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const invite = document.getElementById('inviteKey').value.trim();
+      const remember = document.getElementById('rememberMe').checked;
+
+      const account = USERS.find(
+        (u) => u.username === username && u.password === password && u.invite === invite
+      );
+
+      if (!account) {
+        msg.classList.add('visible');
+        return;
+      }
+
+      msg.classList.remove('visible');
+      if (remember) {
+        localStorage.setItem('exware_user', account.username);
+      }
+      form.reset();
+      showProfile(account);
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      localStorage.removeItem('exware_user');
+      showLogin();
     });
   </script>
 </body>
