@@ -4,20 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ExWare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Verdana&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-outer: #0c0c0c;
-      --bg-panel: #141414;
-      --bg-header: #1a1a1a;
-      --bg-input: #0e0e0e;
-      --border-dark: #050505;
-      --border-light: #262626;
-      --border-inner: #2e2e2e;
+      --bg-dark: #111111;
       --accent: #95b806;
       --accent-hover: #a8cf0a;
-      --text-main: #d4d4d4;
+      --panel-bg: #161616;
+      --border-outer: #050505;
+      --border-inner: #272727;
+      --text-main: #e6e6e6;
       --text-dim: #7a7a7a;
-      --text-muted: #555555;
     }
 
     * {
@@ -28,320 +27,333 @@
 
     html, body {
       height: 100%;
-      background-color: var(--bg-outer);
+      width: 100%;
+      background-color: var(--bg-dark);
       color: var(--text-main);
-      font-family: Verdana, Tahoma, "Segoe UI", sans-serif;
-      font-size: 12px;
-      -webkit-font-smoothing: antialiased;
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
     }
 
-    /* Мелкий карбоновый паттерн фона в стиле GameSense */
+    /* Тёмный карбоновый паттерн фона */
     body {
       background-image:
-        radial-gradient(#161616 1px, transparent 1px),
-        radial-gradient(#121212 1px, #0c0c0c 1px);
+        radial-gradient(#171717 1px, transparent 1px),
+        radial-gradient(#141414 1px, #0f0f0f 1px);
       background-size: 6px 6px;
       background-position: 0 0, 3px 3px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-    }
-
-    /* Внешняя двойная рамка */
-    .gs-frame {
-      width: 100%;
-      max-width: 420px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-dark);
-      outline: 1px solid var(--border-light);
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.85);
       position: relative;
     }
 
-    /* Фирменная градиентная полоса сверху */
-    .gs-rainbow-bar {
+    /* Фирменная градиентная полоса во всю ширину в самом верху */
+    .top-rainbow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
       height: 2px;
-      width: 100%;
       background: linear-gradient(
         90deg,
         #37a0d6 0%,
-        #9c4dcc 35%,
-        #d64d7a 65%,
+        #8a56d4 35%,
+        #d64d7a 68%,
         #95b806 100%
       );
+      z-index: 50;
     }
 
-    /* Верхняя шапка окна */
-    .gs-topbar {
-      background: var(--bg-header);
-      border-bottom: 1px solid var(--border-light);
-      padding: 12px 18px;
+    /* Центральный блок как на втором фото */
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      user-select: none;
+      padding: 20px;
+    }
+
+    .brand-wordmark {
+      font-size: clamp(3rem, 7vw, 4.4rem);
+      font-weight: 300;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin-bottom: 22px;
+    }
+
+    .brand-wordmark .first {
+      color: #f0f0f0;
+    }
+
+    .brand-wordmark .second {
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    /* Ряд минималистичных иконок под логотипом (без Telegram) */
+    .action-icons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      opacity: 0.9;
+      transition: color 0.18s ease, transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    .icon-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    .icon-btn:hover {
+      color: var(--accent);
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+
+    /* Строгая форма входа в стиле GameSense (открывается по клику на иконку входа) */
+    .login-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 8, 8, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .login-backdrop.open {
+      display: flex;
+    }
+
+    .gs-window {
+      width: 100%;
+      max-width: 360px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-outer);
+      outline: 1px solid var(--border-inner);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+      font-family: Verdana, Tahoma, sans-serif;
+      font-size: 11.5px;
+      text-align: left;
+    }
+
+    .gs-window-bar {
+      height: 2px;
+      background: linear-gradient(90deg, #37a0d6, #8a56d4, #d64d7a, #95b806);
+    }
+
+    .gs-window-head {
+      background: #1b1b1b;
+      border-bottom: 1px solid var(--border-inner);
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
-    .gs-logo {
-      font-size: 16px;
+    .gs-window-title {
       font-weight: 700;
-      letter-spacing: 0.4px;
-      color: #e6e6e6;
-      user-select: none;
+      color: #dedede;
     }
 
-    .gs-logo span {
+    .gs-window-title span {
       color: var(--accent);
     }
 
-    .gs-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 10px;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
+    .gs-close {
+      background: none;
+      border: none;
+      color: #777;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
     }
 
-    .gs-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 6px rgba(149, 184, 6, 0.7);
+    .gs-close:hover {
+      color: #fff;
     }
 
-    /* Тело формы */
-    .gs-body {
-      padding: 22px 20px 20px;
-      border-top: 1px solid #0e0e0e;
-    }
-
-    .gs-section-title {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 14px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border-light);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .gs-section-title small {
-      font-weight: 400;
-      color: var(--text-muted);
-      font-size: 10px;
+    .gs-window-body {
+      padding: 18px 16px;
     }
 
     .gs-field {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .gs-field label {
       display: block;
-      font-size: 11px;
       color: var(--text-dim);
+      font-size: 11px;
       margin-bottom: 5px;
     }
 
     .gs-input {
       width: 100%;
-      height: 30px;
-      padding: 0 10px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-light);
-      color: #eaeaea;
+      height: 29px;
+      padding: 0 9px;
+      background: #0d0d0d;
+      border: 1px solid var(--border-inner);
+      color: #ececec;
       font-family: inherit;
       font-size: 11.5px;
       outline: none;
-      transition: border-color 0.15s ease;
     }
 
     .gs-input:focus {
       border-color: var(--accent);
     }
 
-    .gs-input::placeholder {
-      color: #3d3d3d;
-    }
-
-    /* Нижняя строка: чекбокс + кнопка входа */
-    .gs-row {
+    .gs-actions {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-top: 16px;
-      gap: 12px;
     }
 
-    .gs-checkbox {
+    .gs-remember {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      cursor: pointer;
-      user-select: none;
-      font-size: 11px;
+      gap: 6px;
       color: var(--text-dim);
-    }
-
-    .gs-checkbox input {
-      appearance: none;
-      -webkit-appearance: none;
-      width: 12px;
-      height: 12px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-inner);
+      font-size: 11px;
       cursor: pointer;
-      position: relative;
     }
 
-    .gs-checkbox input:checked {
-      background: var(--accent);
-      border-color: var(--accent);
+    .gs-remember input {
+      accent-color: var(--accent);
     }
 
-    .gs-btn {
-      height: 28px;
-      padding: 0 22px;
+    .gs-submit {
+      height: 27px;
+      padding: 0 20px;
       background: linear-gradient(180deg, #252525 0%, #191919 100%);
-      border: 1px solid var(--border-inner);
-      color: #e0e0e0;
+      border: 1px solid #303030;
+      color: #e2e2e2;
       font-family: inherit;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      transition: border-color 0.15s ease, color 0.15s ease;
     }
 
-    .gs-btn:hover {
+    .gs-submit:hover {
       border-color: var(--accent);
       color: var(--accent);
     }
 
-    .gs-btn:active {
-      background: #141414;
-    }
-
-    /* Сообщение о статусе */
-    .gs-alert {
-      margin-top: 14px;
-      padding: 8px 10px;
+    .gs-msg {
+      margin-top: 12px;
+      padding: 7px 9px;
       background: #101010;
       border: 1px solid #262626;
-      border-left: 2px solid var(--accent);
+      border-left: 2px solid #c93b3b;
+      color: #d67a7a;
       font-size: 11px;
-      color: var(--text-dim);
       display: none;
     }
 
-    .gs-alert.visible {
+    .gs-msg.visible {
       display: block;
-    }
-
-    .gs-alert.error {
-      border-left-color: #c93b3b;
-      color: #d67a7a;
-    }
-
-    /* Нижний колонтитул */
-    .gs-footer {
-      background: #111111;
-      border-top: 1px solid var(--border-light);
-      padding: 9px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 10px;
-      color: var(--text-muted);
     }
   </style>
 </head>
 <body>
-  <main class="gs-frame">
-    <div class="gs-rainbow-bar"></div>
+  <div class="top-rainbow"></div>
 
-    <header class="gs-topbar">
-      <div class="gs-logo">Ex<span>Ware</span></div>
-      <div class="gs-status">
-        <span class="gs-dot"></span>
-        <span>Private Access</span>
-      </div>
-    </header>
+  <main class="center-stage">
+    <h1 class="brand-wordmark">
+      <span class="first">ex</span><span class="second">ware</span>
+    </h1>
 
-    <section class="gs-body">
-      <div class="gs-section-title">
-        <span>Log in</span>
-        <small>Invite only</small>
-      </div>
-
-      <form id="loginForm" autocomplete="off">
-        <div class="gs-field">
-          <label for="username">Username</label>
-          <input
-            id="username"
-            name="username"
-            type="text"
-            class="gs-input"
-            required
-            spellcheck="false"
-          />
-        </div>
-
-        <div class="gs-field">
-          <label for="password">Password</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            class="gs-input"
-            required
-          />
-        </div>
-
-        <div class="gs-row">
-          <label class="gs-checkbox">
-            <input type="checkbox" id="remember" />
-            <span>Remember me</span>
-          </label>
-
-          <button type="submit" class="gs-btn">Log in</button>
-        </div>
-
-        <div id="statusBox" class="gs-alert" role="status"></div>
-      </form>
-    </section>
-
-    <footer class="gs-footer">
-      <span>ExWare © 2026</span>
-      <span>Build 2.4</span>
-    </footer>
+    <div class="action-icons">
+      <!-- Вход в кабинет (иконка пользователя / ключа) -->
+      <button type="button" class="icon-btn" id="openLoginBtn" title="Log in" aria-label="Log in">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+        </svg>
+      </button>
+    </div>
   </main>
 
+  <!-- Модальное окно входа -->
+  <div class="login-backdrop" id="loginModal" aria-hidden="true">
+    <div class="gs-window" role="dialog" aria-modal="true" aria-labelledby="gsTitle">
+      <div class="gs-window-bar"></div>
+      <div class="gs-window-head">
+        <div class="gs-window-title" id="gsTitle">ex<span>ware</span> — Log in</div>
+        <button type="button" class="gs-close" id="closeLoginBtn" aria-label="Close">×</button>
+      </div>
+      <div class="gs-window-body">
+        <form id="loginForm" autocomplete="off">
+          <div class="gs-field">
+            <label for="username">Username</label>
+            <input id="username" type="text" class="gs-input" required spellcheck="false" />
+          </div>
+          <div class="gs-field">
+            <label for="password">Password</label>
+            <input id="password" type="password" class="gs-input" required />
+          </div>
+          <div class="gs-actions">
+            <label class="gs-remember">
+              <input type="checkbox" />
+              <span>Remember me</span>
+            </label>
+            <button type="submit" class="gs-submit">Log in</button>
+          </div>
+          <div class="gs-msg" id="loginMsg">Invalid username or password.</div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const modal = document.getElementById('loginModal');
+    const openBtn = document.getElementById('openLoginBtn');
+    const closeBtn = document.getElementById('closeLoginBtn');
     const form = document.getElementById('loginForm');
-    const statusBox = document.getElementById('statusBox');
+    const msg = document.getElementById('loginMsg');
+
+    openBtn.addEventListener('click', () => {
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.getElementById('username').focus();
+    });
+
+    function closeModal() {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      msg.classList.remove('visible');
+    }
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+    });
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const user = document.getElementById('username').value.trim();
-      const pass = document.getElementById('password').value;
-
-      statusBox.classList.remove('error');
-      statusBox.classList.add('visible');
-
-      if (!user || !pass) {
-        statusBox.classList.add('error');
-        statusBox.textContent = 'Invalid username or password.';
-        return;
-      }
-
-      // Точка подключения реального API авторизации
-      statusBox.classList.add('error');
-      statusBox.textContent = 'Invalid credentials or backend endpoint is not configured.';
+      msg.classList.add('visible');
     });
   </script>
 </body>
