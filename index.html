@@ -1,1 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExWare — Знай больше. Побеждай.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Фоновый слой: положи свой скриншот как bg.jpg рядом с index.html, иначе сработает процедурный фон -->
+  <div class="bg-layer">
+    <img src="bg.jpg" alt="" class="bg-image" onerror="this.style.display='none'" />
+    <canvas id="rainCanvas"></canvas>
+    <div class="bg-vignette"></div>
+  </div>
 
+  <!-- Плавающая верхняя панель навигации -->
+  <header class="navbar-wrapper">
+    <nav class="navbar" aria-label="Основная навигация">
+      <a href="#hero" class="nav-brand">
+        <svg class="brand-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M7 6H23L27 11L19 16L27 21L23 26H7L12 16L7 6Z" stroke="url(#exGrad)" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M13 11H20L16.5 16L20 21H13" stroke="#9db2ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="exGrad" x1="6" y1="6" x2="27" y2="26" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#8fa6ff"/>
+              <stop offset="1" stop-color="#5a75e6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="brand-name">ExWare</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#pricing" class="nav-link" data-i18n="nav_pricing">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
+          <span>Тарифы</span>
+        </a>
+        <a href="#docs" class="nav-link" data-i18n="nav_docs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Документация</span>
+        </a>
+        <a href="#support" class="nav-link" data-i18n="nav_support">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          <span>Поддержка</span>
+        </a>
+      </div>
+
+      <div class="nav-actions">
+        <div class="lang-switch" role="group" aria-label="Выбор языка">
+          <button type="button" class="lang-btn active" data-lang="ru">RU</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ua">UA</button>
+        </div>
+
+        <button type="button" class="btn-cabinet" id="openLoginBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span data-i18n="nav_cabinet">Кабинет</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Главный экран (Hero) -->
+    <section id="hero" class="hero">
+      <div class="hero-content">
+        <div class="hero-emblem" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M10 9H34L40 16.5L28 24L40 31.5L34 39H10L17.5 24L10 9Z" stroke="url(#heroExGrad)" stroke-width="3.6" stroke-linejoin="round"/>
+            <path d="M19 16.5H29.5L24.2 24L29.5 31.5H19" stroke="#a6b9ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="heroExGrad" x1="8" y1="8" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#96acff"/>
+                <stop offset="1" stop-color="#5d78eb"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <h1 class="hero-title">
+          <span data-i18n="hero_line1">Знай больше.</span><br />
+          <span data-i18n="hero_line2">Побеждай с</span> <span class="brand-accent">ExWare.</span>
+        </h1>
+
+        <p class="hero-subtitle" data-i18n="hero_sub">
+          Поднимите свой игровой процесс на новый уровень. Контроль, скорость и точность — всё уже внутри.
+        </p>
+
+        <div class="hero-cta">
+          <button type="button" class="btn btn-primary" id="openRegisterBtn" data-i18n="cta_register">
+            Создать аккаунт
+          </button>
+          <a href="#docs" class="btn btn-secondary" data-i18n="cta_docs">
+            Документация
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Секция возможностей -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="badge" data-i18n="feat_badge">Архитектура</span>
+          <h2 data-i18n="feat_title">Создано для полного контроля</h2>
+          <p data-i18n="feat_desc">Минимальная нагрузка на систему, гибкая настройка профилей и мгновенная синхронизация конфигураций.</p>
+        </div>
+
+        <div class="cards-grid">
+          <article class="glass-card">
+            <div class="card-icon">01</div>
+            <h3 data-i18n="f1_t">Нулевая задержка</h3>
+            <p data-i18n="f1_d">Оптимизированный рендер-пайплайн без просадок FPS даже в нагруженных сценах и динамичных боях.</p>
+          </article>
+          <article class="glass-card">
+            <div class="card-icon">02</div>
+            <h3 data-i18n="f2_t">Облачные конфиги</h3>
+            <p data-i18n="f2_d">Делитесь пресетами в один клик по уникальному ключу и переключайте профили прямо во время сессии.</p>
+          </article>
+          <article class="glass-card">
+            <div class="card-icon">03</div>
+            <h3 data-i18n="f3_t">Модульный Lua API</h3>
+            <p data-i18n="f3_d">Расширяйте функционал собственными скриптами: кастомные индикаторы, бинды и визуальные виджеты.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Тарифы -->
+    <section id="pricing" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="badge" data-i18n="price_badge">Доступ</span>
+          <h2 data-i18n="price_title">Тарифные планы ExWare</h2>
+          <p data-i18n="price_desc">Мгновенная активация подписки в личном кабинете сразу после оформления.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="glass-card price-card">
+            <div class="plan-name">Starter</div>
+            <div class="plan-price">14 дней <span>/ 390 ₽</span></div>
+            <ul class="plan-list">
+              <li>Полный доступ к базовым модулям</li>
+              <li>Облачное хранение до 5 конфигов</li>
+              <li>Стандартная поддержка 24/7</li>
+            </ul>
+            <button type="button" class="btn btn-secondary full-width select-plan" data-plan="Starter (14 дней)">Выбрать тариф</button>
+          </article>
+
+          <article class="glass-card price-card featured">
+            <div class="plan-tag">Популярный</div>
+            <div class="plan-name">Pro</div>
+            <div class="plan-price">30 дней <span>/ 690 ₽</span></div>
+            <ul class="plan-list">
+              <li>Все модули + ранний доступ к бета-ветке</li>
+              <li>Безлимитные облачные конфиги и Lua API</li>
+              <li>Приоритетный сброс HWID в кабинете</li>
+            </ul>
+            <button type="button" class="btn btn-primary full-width select-plan" data-plan="Pro (30 дней)">Выбрать тариф</button>
+          </article>
+
+          <article class="glass-card price-card">
+            <div class="plan-name">Lifetime</div>
+            <div class="plan-price">Навсегда <span>/ 2 490 ₽</span></div>
+            <ul class="plan-list">
+              <li>Пожизненный доступ ко всем обновлениям</li>
+              <li>Приватный канал разработчиков и бета-тест</li>
+              <li>Персональная поддержка</li>
+            </ul>
+            <button type="button" class="btn btn-secondary full-width select-plan" data-plan="Lifetime">Выбрать тариф</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Документация -->
+    <section id="docs" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="badge" data-i18n="docs_badge">База знаний</span>
+          <h2 data-i18n="docs_title">Документация и быстрый старт</h2>
+        </div>
+
+        <div class="docs-layout glass-card">
+          <div class="docs-tabs" role="tablist">
+            <button type="button" class="doc-tab active" data-doc="install">1. Установка лоадера</button>
+            <button type="button" class="doc-tab" data-doc="configs">2. Управление конфигами</button>
+            <button type="button" class="doc-tab" data-doc="lua">3. Lua Scripting API</button>
+          </div>
+          <div class="docs-body" id="docContent">
+            <h3>Установка и первый запуск</h3>
+            <p>1. Создайте аккаунт в кабинете ExWare и активируйте ключ подписки.</p>
+            <p>2. Скачайте актуальный загрузчик из раздела «Кабинет» и запустите его от имени администратора.</p>
+            <pre><code>// Проверка статуса среды перед запуском
+[ExWare Loader] Checking build signature... OK
+[ExWare Loader] Allocating secure session... READY
+[ExWare Loader] Press INSERT in-game to toggle overlay.</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Поддержка -->
+    <section id="support" class="section section-bottom">
+      <div class="container">
+        <div class="support-banner glass-card">
+          <div>
+            <h2 data-i18n="sup_title">Нужна помощь с запуском или настройкой?</h2>
+            <p data-i18n="sup_desc">Команда поддержки ExWare отвечает в Telegram и Discord. Среднее время ответа — 10 минут.</p>
+          </div>
+          <div class="support-links">
+            <a href="https://t.me/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Telegram</a>
+            <a href="https://discord.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Discord</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>© 2026 ExWare. Все права защищены.</span>
+      <span class="footer-note">Hosted on GitHub Pages</span>
+    </div>
+  </footer>
+
+  <!-- Модальное окно: Кабинет / Регистрация -->
+  <div class="modal-backdrop" id="authModal" aria-hidden="true">
+    <div class="modal glass-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="Закрыть">×</button>
+      <div class="modal-tabs">
+        <button type="button" class="modal-tab active" id="tabLogin">Вход в кабинет</button>
+        <button type="button" class="modal-tab" id="tabRegister">Регистрация</button>
+      </div>
+      <h3 id="modalTitle">Авторизация ExWare</h3>
+      <p class="modal-sub" id="modalSub">Введите логин и пароль от вашего аккаунта.</p>
+
+      <form id="authForm" class="auth-form">
+        <label>
+          <span>Логин или Email</span>
+          <input type="text" required placeholder="player@exware.gg" />
+        </label>
+        <label>
+          <span>Пароль</span>
+          <input type="password" required placeholder="••••••••" />
+        </label>
+        <label id="inviteField" class="hidden">
+          <span>Промокод / Ключ (необязательно)</span>
+          <input type="text" placeholder="EXW-XXXX-XXXX" />
+        </label>
+        <button type="submit" class="btn btn-primary full-width" id="authSubmitBtn">Войти</button>
+        <div class="form-status" id="formStatus"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
