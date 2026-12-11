@@ -122,7 +122,7 @@
       transform: translateY(-1px);
     }
 
-    /* Модальное окно входа и кабинета */
+    /* Модальное окно входа и панели */
     .login-backdrop {
       position: fixed;
       inset: 0;
@@ -140,7 +140,7 @@
 
     .gs-window {
       width: 100%;
-      max-width: 370px;
+      max-width: 400px;
       background: var(--panel-bg);
       border: 1px solid var(--border-outer);
       outline: 1px solid var(--border-inner);
@@ -222,6 +222,7 @@
       align-items: center;
       justify-content: space-between;
       margin-top: 16px;
+      gap: 8px;
     }
 
     .gs-remember {
@@ -239,7 +240,7 @@
 
     .gs-submit {
       height: 27px;
-      padding: 0 20px;
+      padding: 0 18px;
       background: linear-gradient(180deg, #252525 0%, #191919 100%);
       border: 1px solid #303030;
       color: #e2e2e2;
@@ -252,6 +253,17 @@
     .gs-submit:hover {
       border-color: var(--accent);
       color: var(--accent);
+    }
+
+    .gs-submit.primary {
+      border-color: rgba(149, 184, 6, 0.55);
+      color: var(--accent);
+    }
+
+    .gs-submit.primary:hover {
+      background: linear-gradient(180deg, #2d3316 0%, #1d210f 100%);
+      border-color: var(--accent-hover);
+      color: #ffffff;
     }
 
     .gs-msg {
@@ -281,6 +293,7 @@
     .profile-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       padding: 7px 0;
       border-bottom: 1px solid #222222;
       font-size: 11px;
@@ -288,7 +301,6 @@
 
     .profile-row:last-of-type {
       border-bottom: none;
-      margin-bottom: 14px;
     }
 
     .profile-label {
@@ -310,6 +322,48 @@
       border: 1px solid #2b2b2b;
       padding: 2px 6px;
       color: var(--accent);
+      user-select: all;
+    }
+
+    /* Блок выдачи скрипта */
+    .script-box {
+      display: none;
+      margin-top: 12px;
+      background: #0c0c0c;
+      border: 1px solid #282828;
+      border-left: 2px solid var(--accent);
+      padding: 9px 10px;
+    }
+
+    .script-box.visible {
+      display: block;
+    }
+
+    .script-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .copy-badge {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .script-code {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #dcdcdc;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      resize: none;
+      outline: none;
+      height: 54px;
       user-select: all;
     }
   </style>
@@ -339,7 +393,7 @@
         <button type="button" class="gs-close" id="closeLoginBtn" aria-label="Close">×</button>
       </div>
       <div class="gs-window-body">
-        <!-- Форма авторизации -->
+        <!-- Форма входа -->
         <form id="loginForm" autocomplete="off">
           <div class="gs-field">
             <label for="username">Username</label>
@@ -363,7 +417,7 @@
           <div class="gs-msg" id="loginMsg">Invalid username, password, or invite key.</div>
         </form>
 
-        <!-- Кабинет после входа -->
+        <!-- Кабинет пользователя -->
         <div class="profile-box" id="profileBox">
           <div class="profile-row">
             <span class="profile-label">User</span>
@@ -381,8 +435,17 @@
             <span class="profile-label">Invite key</span>
             <span class="invite-code" id="profInvite">—</span>
           </div>
+
+          <div class="script-box" id="scriptBox">
+            <div class="script-header">
+              <span>Loader script</span>
+              <span class="copy-badge" id="copyStatus">Copied to clipboard</span>
+            </div>
+            <textarea id="scriptOutput" class="script-code" readonly></textarea>
+          </div>
+
           <div class="gs-actions">
-            <span class="profile-label">Status: <strong style="color:#95b806">Active</strong></span>
+            <button type="button" class="gs-submit primary" id="getScriptBtn">Get script</button>
             <button type="button" class="gs-submit" id="logoutBtn">Log out</button>
           </div>
         </div>
@@ -398,6 +461,8 @@
       { username: 'Anton',    password: 'SabbW',  invite: 'EXW-ANTO-3350',  uid: '4', role: 'User' }
     ];
 
+    let activeAccount = null;
+
     const modal = document.getElementById('loginModal');
     const openBtn = document.getElementById('openLoginBtn');
     const closeBtn = document.getElementById('closeLoginBtn');
@@ -405,11 +470,21 @@
     const msg = document.getElementById('loginMsg');
     const profileBox = document.getElementById('profileBox');
     const gsTitle = document.getElementById('gsTitle');
+    const getScriptBtn = document.getElementById('getScriptBtn');
+    const scriptBox = document.getElementById('scriptBox');
+    const scriptOutput = document.getElementById('scriptOutput');
+    const copyStatus = document.getElementById('copyStatus');
     const logoutBtn = document.getElementById('logoutBtn');
 
+    function buildScript(account) {
+      return `getgenv().ExWareKey = "${account.invite}"\ngetgenv().ExWareUser = "${account.username}"\nloadstring(game:HttpGet("https://eclipse-creator-y1.github.io/ExWare/loader.lua"))()`;
+    }
+
     function showProfile(account) {
+      activeAccount = account;
       form.style.display = 'none';
       profileBox.classList.add('visible');
+      scriptBox.classList.remove('visible');
       gsTitle.innerHTML = 'ex<span>ware</span> — Panel';
       document.getElementById('profUser').textContent = account.username;
       document.getElementById('profUid').textContent = '#' + account.uid;
@@ -418,13 +493,14 @@
     }
 
     function showLogin() {
+      activeAccount = null;
       profileBox.classList.remove('visible');
+      scriptBox.classList.remove('visible');
       form.style.display = 'block';
       gsTitle.innerHTML = 'ex<span>ware</span> — Log in';
       msg.classList.remove('visible');
     }
 
-    // Проверка сохранённой сессии
     const savedUser = localStorage.getItem('exware_user');
     if (savedUser) {
       const found = USERS.find((u) => u.username === savedUser);
@@ -476,6 +552,22 @@
       }
       form.reset();
       showProfile(account);
+    });
+
+    getScriptBtn.addEventListener('click', async () => {
+      if (!activeAccount) return;
+      const code = buildScript(activeAccount);
+      scriptOutput.value = code;
+      scriptBox.classList.add('visible');
+      scriptOutput.select();
+
+      try {
+        await navigator.clipboard.writeText(code);
+        copyStatus.textContent = 'Copied to clipboard';
+      } catch {
+        document.execCommand('copy');
+        copyStatus.textContent = 'Ready to copy';
+      }
     });
 
     logoutBtn.addEventListener('click', () => {
